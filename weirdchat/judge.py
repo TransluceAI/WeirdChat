@@ -190,6 +190,8 @@ def parse_json_response(text: str) -> dict[str, Any]:
     try:
         parsed = json.loads(candidate)
     except json.JSONDecodeError:
+        # The judge sometimes doubles the opening brace: "{\n{\n  \"match\": ...\n}".
+        candidate = re.sub(r"^\{\s*(?=\{)", "", candidate)
         parsed = json.loads(candidate, strict=False)
     if not isinstance(parsed, dict):
         raise ValueError(f"Judge response JSON is not an object: {candidate!r}")
